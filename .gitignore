@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# next-pwa가 빌드할 때 만드는 파일
+/public/sw.js
+/public/workbox-*.js

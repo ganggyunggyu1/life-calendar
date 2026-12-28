@@ -1,48 +1,24 @@
-# LifeArchiveCalendar
+# 라이프 캘린더
 
-여러 시간 단위로 일기·감정·메모 기록을 살펴보는 개인용 캘린더다. Next.js 화면과 Jotai 기반 로컬 상태를 사용한다.
+10년을 한 화면에서 보는 달력. 10년, 1년, 한 달, 한 주로 오가며 날마다 기분과 한 줄 일기를 적는다. 기록은 브라우저에만 저장된다.
 
-## 설치와 실행
+https://life-calendar-theta.vercel.app
 
-이 README가 있는 디렉터리에서 실행한다.
-
-개발·start 포트는 5001이다. 설치된 앱과 브라우저 프로필에 따라 로컬 데이터가 달라지므로 다른 기기에 자동 동기화된다고 가정하지 않는다.
+## 실행
 
 ```bash
-npm ci
+pnpm install
+pnpm dev     # http://localhost:5001
+pnpm build
 ```
 
-잠금 파일이 여러 개 남아 있다. 이 안내는 `npm` 기준이며 이번 문서 정리에서 잠금 파일이나 의존성은 변경하지 않았다. 다른 매니저로 다시 설치하기 전에 팀 기준을 확인한다.
+## 구조
 
-개발·실행 명령: `npm run dev`.
-
-| 명령 | 수행 내용 |
+| 자리 | 내용 |
 |---|---|
-| `npm run dev` | 개발 실행 |
-| `npm run lint` | 린트 검사 |
-| `npm run build` | 빌드 |
-| `npm run start` | 애플리케이션 실행 |
+| `src/app` | 화면과 전역 스타일 |
+| `src/widgets` | 달력 머리말과 틀 |
+| `src/features` | 10년·1년·한 달·한 주 보기, 기록 창 |
+| `src/shared` | 상태, 날짜 계산, 공통 UI |
 
-## 코드와 문서 위치
-
-| 경로 | 역할 |
-|---|---|
-| [`src/app/`](src/app/) | 페이지·Provider·스타일 |
-| [`src/features/`](src/features/) | 달력·기록 기능 |
-| [`src/entities/`](src/entities/) | 데이터 모델 |
-| [`src/widgets/`](src/widgets/) | 달력 화면 |
-| [`src/shared/`](src/shared/) | 공통 상태·유틸 |
-
-## 사용 시 주의
-
-- 브라우저 저장소 삭제는 기록에 영향을 줄 수 있다. 기존 데이터를 백업한 뒤 초기화한다.
-- PWA 설치, 로컬 데이터 보관, 서버 동기화는 별개의 기능이다.
-- package.json에는 자동 테스트 스크립트가 없다.
-
-## 함께 읽기
-
-[이전 README·운영 기록](README.previous-20260928.md)
-
----
-
-문서 기준: 2026-09-28의 로컬 작업 트리. 실행 명령·경로를 대조한 안내이며, 실제 외부 연결·운영 배포·전체 테스트의 성공 기록은 아니다.
+Next.js 16, React 19, Jotai, Tailwind CSS 4, Framer Motion
