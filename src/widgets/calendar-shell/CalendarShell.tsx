@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCalendar } from '@/shared/hooks/use-calendar';
+import { useHydrated } from '@/shared/hooks/use-hydrated';
 import { usePinchZoom } from '@/shared/hooks/use-pinch-zoom';
 import { cn } from '@/shared/lib/cn';
 import { CalendarHeader } from '@/widgets/calendar-header/CalendarHeader';
@@ -71,6 +72,7 @@ const zoomOutVariants = {
 
 export function CalendarShell() {
   const { scale, transitionDirection, zoomIn, zoomOut } = useCalendar();
+  const isHydrated = useHydrated();
 
   const pinchRef = usePinchZoom<HTMLElement>({
     onZoomIn: zoomIn,
@@ -84,18 +86,21 @@ export function CalendarShell() {
     <div className={cn('h-screen flex flex-col', 'bg-bg-primary')}>
       <CalendarHeader />
       <main ref={pinchRef} className="flex-1 overflow-hidden relative">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={scale}
-            variants={variants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="absolute inset-0 overflow-auto"
-          >
-            <ViewComponent />
-          </motion.div>
-        </AnimatePresence>
+        {/* 정적 페이지에는 빌드한 날짜가 남으므로 오늘이 들어가는 달력은 브라우저에서 그린다 */}
+        {isHydrated && (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={scale}
+              variants={variants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="absolute inset-0 overflow-auto"
+            >
+              <ViewComponent />
+            </motion.div>
+          </AnimatePresence>
+        )}
       </main>
       <EntryFormModal />
     </div>
