@@ -1,108 +1,58 @@
-'use client';
+'use client'
+import {useEffect} from 'react'
+import {useAtomValue,useSetAtom} from 'jotai'
+import {CalendarHeader,Navigation} from '../calendar-header/CalendarHeader'
+import {useCalendar} from '@/shared/hooks/use-calendar'
+import {usePinchZoom} from '@/shared/hooks/use-pinch-zoom'
+import {archiveAtom,readyAtom,loadAtom,modalAtom,persistAtom,todayAtom} from '@/shared/stores/entries'
+import {DecadeView} from '@/features/calendar-views/decade-view/DecadeView'
+import {YearView} from '@/features/calendar-views/year-view/YearView'
+import {MonthView} from '@/features/calendar-views/month-view/MonthView'
+import {WeekView} from '@/features/calendar-views/week-view/WeekView'
+import {EntryFormModal} from '@/features/entry-form'
+import {DeleteEntries} from '@/features/delete-entries/DeleteEntries'
+import {Mark} from '@/shared/ui/Mark'
+import {isSameDay} from '@/shared/lib/date-utils'
 
-import { AnimatePresence, motion } from 'framer-motion';
-import { useCalendar } from '@/shared/hooks/use-calendar';
-import { useHydrated } from '@/shared/hooks/use-hydrated';
-import { usePinchZoom } from '@/shared/hooks/use-pinch-zoom';
-import { cn } from '@/shared/lib/cn';
-import { CalendarHeader } from '@/widgets/calendar-header/CalendarHeader';
-import { DecadeView } from '@/features/calendar-views/decade-view/DecadeView';
-import { YearView } from '@/features/calendar-views/year-view/YearView';
-import { MonthView } from '@/features/calendar-views/month-view/MonthView';
-import { WeekView } from '@/features/calendar-views/week-view/WeekView';
-import { EntryFormModal } from '@/features/entry-form';
-
-const viewComponents = {
-  decade: DecadeView,
-  year: YearView,
-  month: MonthView,
-  week: WeekView,
-} as const;
-
-const springTransition = {
-  type: 'spring' as const,
-  stiffness: 300,
-  damping: 30,
-};
-
-const exitTransition = {
-  duration: 0.15,
-  ease: 'easeOut' as const,
-};
-
-const zoomInVariants = {
-  initial: {
-    scale: 0.92,
-    opacity: 0,
-    filter: 'blur(4px)',
-  },
-  animate: {
-    scale: 1,
-    opacity: 1,
-    filter: 'blur(0px)',
-    transition: springTransition,
-  },
-  exit: {
-    scale: 1.05,
-    opacity: 0,
-    filter: 'blur(2px)',
-    transition: exitTransition,
-  },
-};
-
-const zoomOutVariants = {
-  initial: {
-    scale: 1.08,
-    opacity: 0,
-    filter: 'blur(4px)',
-  },
-  animate: {
-    scale: 1,
-    opacity: 1,
-    filter: 'blur(0px)',
-    transition: springTransition,
-  },
-  exit: {
-    scale: 0.95,
-    opacity: 0,
-    filter: 'blur(2px)',
-    transition: exitTransition,
-  },
-};
-
-export function CalendarShell() {
-  const { scale, transitionDirection, zoomIn, zoomOut } = useCalendar();
-  const isHydrated = useHydrated();
-
-  const pinchRef = usePinchZoom<HTMLElement>({
-    onZoomIn: zoomIn,
-    onZoomOut: zoomOut,
-  });
-
-  const ViewComponent = viewComponents[scale as keyof typeof viewComponents] || MonthView;
-  const variants = transitionDirection === 'zoomOut' ? zoomOutVariants : zoomInVariants;
-
-  return (
-    <div className={cn('h-screen flex flex-col', 'bg-bg-primary')}>
-      <CalendarHeader />
-      <main ref={pinchRef} className="flex-1 overflow-hidden relative">
-        {/* 정적 페이지에는 빌드한 날짜가 남으므로 오늘이 들어가는 달력은 브라우저에서 그린다 */}
-        {isHydrated && (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={scale}
-              variants={variants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="absolute inset-0 overflow-auto"
-            >
-              <ViewComponent />
-            </motion.div>
-          </AnimatePresence>
-        )}
-      </main>
-      <EntryFormModal />
+const Calendar=()=>{
+  const {scale,zoomIn,zoomOut,goToToday,navigatePrev,navigateNext}=useCalendar()
+  const ref=usePinchZoom<HTMLDivElement>({onZoomIn:zoomIn,onZoomOut:zoomOut})
+  const modal=useAtomValue(modalAtom),close=useSetAtom(modalAtom)
+  const archive=useAtomValue(archiveAtom),persist=useSetAtom(persistAtom)
+  const empty=archive.started&&!Object.keys(archive.entries).length&&!archive.events.length
+  const sample=()=>{persist({...archive,started:false});goToToday()}
+  const dismiss=()=>close(null)
+  const View={decade:DecadeView,year:YearView,month:MonthView,week:WeekView}[scale]||DecadeView
+  return <>
+    <div ref={ref} className="calendar" inert={!!modal}>
+      <CalendarHeader/>
+      {scale!=='decade'&&<Navigation/>}
+      <View key={String(archive.started)}/>
+      {scale==='decade'&&<footer className="foot">
+        <span className="desk">막대 하나가 하루예요. 마우스를 올리면 그날이 보이고, 누르면 열려요.</span>
+        <button onClick={navigatePrev} className="desk">이전 10년</button>
+        <button onClick={navigateNext} className="desk">다음 10년</button>
+        {empty?<button onClick={sample}>예시 다시 보기</button>:<span className="desk">기록은 이 브라우저에만 저장돼요</span>}
+      </footer>}
     </div>
-  );
+    {modal==='all'?<DeleteEntries cancel={dismiss}/>:modal&&<EntryFormModal {...modal} key={modal.date.getTime()}/>}
+  </>
+}
+
+export const CalendarShell=()=>{
+  const ready=useAtomValue(readyAtom),load=useSetAtom(loadAtom),setToday=useSetAtom(todayAtom)
+  useEffect(()=>{
+    load()
+    const tick=()=>setToday(old=>isSameDay(old,new Date())?old:new Date())
+    const timer=setInterval(tick,30000)
+    window.addEventListener('storage',load)
+    return ()=>{clearInterval(timer);window.removeEventListener('storage',load)}
+  },[load,setToday])
+  if(ready==='ready')return <Calendar/>
+  return <><header className="top"><Mark/>라이프 캘린더</header>
+    <section className="band"><h1>10년을 한눈에 보는 달력,<br/>빨간 날은 내가 정해요</h1></section>
+    {ready==='error'?<div className="failure" role="alert">기록을 읽지 못했어요. 지우지 않고 그대로 뒀어요.
+      <button className="btn" onClick={load}>다시 열기</button></div>:
+      <div className="loading" aria-label="달력을 여는 중">{Array.from({length:10},(_,i)=><hr key={i}/>)}</div>}
+  </>
 }

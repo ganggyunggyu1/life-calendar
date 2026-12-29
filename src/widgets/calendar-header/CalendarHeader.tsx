@@ -1,156 +1,60 @@
-'use client';
+import {useAtomValue,useSetAtom} from 'jotai'
+import {useState} from 'react'
+import {archiveAtom,modalAtom,persistAtom} from '@/shared/stores/entries'
+import {SCALE_ORDER} from '@/shared/stores/calendar'
+import {useCalendar} from '@/shared/hooks/use-calendar'
+import {useTheme} from '@/shared/hooks/use-theme'
+import {Icon,Mark,Zoom} from '@/shared/ui/Mark'
+import {Legend} from '@/shared/ui/Moods'
+import {formatDate,getWeekRange} from '@/shared/lib/date-utils'
 
-import { useSetAtom, useAtomValue } from 'jotai';
-import { motion } from 'framer-motion';
-import { useCalendar } from '@/shared/hooks/use-calendar';
-import { useTheme } from '@/shared/hooks/use-theme';
-import { cn } from '@/shared/lib/cn';
-import { initializeDummyData } from '@/shared/lib/dummy-data';
-import { SCALE_ORDER } from '@/shared/stores/calendar';
-import { entriesAtom, eventsAtom } from '@/shared/stores/entries';
-import type { CalendarScale } from '@/shared/types/calendar';
-import type { Theme } from '@/shared/stores/theme';
-
-const SCALE_LABELS: Record<CalendarScale, { short: string; full: string }> = {
-  decade: { short: '10Y', full: '10년' },
-  year: { short: '년', full: '연' },
-  month: { short: '월', full: '월' },
-  week: { short: '주', full: '주' },
-};
-
-const THEME_ICONS: Record<Theme, string> = {
-  system: '🖥️',
-  light: '☀️',
-  dark: '🌙',
-};
-
-const buttonTransition = {
-  type: 'spring' as const,
-  stiffness: 400,
-  damping: 25,
-};
-
-export function CalendarHeader() {
-  const { scale, goToToday, setScaleTo } = useCalendar();
-  const { theme, toggleTheme } = useTheme();
-  const setEntries = useSetAtom(entriesAtom);
-  const setEvents = useSetAtom(eventsAtom);
-  const entries = useAtomValue(entriesAtom);
-
-  const hasData = Object.keys(entries).length > 0;
-
-  const handleLoadDummy = () => {
-    const { entries, events } = initializeDummyData();
-    setEntries(entries);
-    setEvents(events);
-  };
-
-  const handleClearData = () => {
-    setEntries({});
-    setEvents([]);
-  };
-
-  return (
-    <header
-      className={cn(
-        'sticky top-0 z-20',
-        'flex items-center justify-between gap-2',
-        'px-2 sm:px-4 py-2',
-        'bg-bg-primary/80 backdrop-blur-xl',
-        'border-b border-border-subtle',
-      )}
-    >
-      {/* Segmented Control */}
-      <div
-        className={cn(
-          'flex items-center gap-0.5',
-          'bg-bg-tertiary',
-          'rounded-lg sm:rounded-xl p-0.5 sm:p-1',
-        )}
-      >
-        {SCALE_ORDER.map((s) => (
-          <motion.button
-            key={s}
-            onClick={() => setScaleTo(s)}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            transition={buttonTransition}
-            className={cn(
-              'min-w-8 sm:min-w-10 min-h-8 sm:min-h-9',
-              'px-2 sm:px-3 py-1.5 sm:py-2',
-              'text-xs sm:text-sm font-medium',
-              'rounded-md sm:rounded-lg',
-              'transition-all duration-fast',
-              scale === s
-                ? cn('bg-bg-elevated', 'shadow-sm', 'text-text-primary')
-                : cn('text-text-secondary', 'hover:text-text-primary'),
-            )}
-          >
-            <span className="sm:hidden">{SCALE_LABELS[s].short}</span>
-            <span className="hidden sm:inline">{SCALE_LABELS[s].full}</span>
-          </motion.button>
-        ))}
-      </div>
-
-      {/* Actions */}
-      <div className="flex items-center gap-1.5 sm:gap-2">
-        <motion.button
-          onClick={toggleTheme}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={buttonTransition}
-          className={cn(
-            'w-9 h-9 sm:w-11 sm:h-11',
-            'flex items-center justify-center',
-            'text-sm sm:text-base',
-            'bg-bg-tertiary hover:bg-border-default',
-            'rounded-lg sm:rounded-xl',
-            'transition-colors duration-fast',
-          )}
-          aria-label={`테마: ${theme}`}
-        >
-          {THEME_ICONS[theme]}
-        </motion.button>
-
-        <motion.button
-          onClick={goToToday}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          transition={buttonTransition}
-          className={cn(
-            'h-9 sm:h-11',
-            'px-2.5 sm:px-4 py-1.5 sm:py-2',
-            'text-xs sm:text-sm font-medium',
-            'bg-bg-tertiary hover:bg-border-default',
-            'text-text-primary',
-            'rounded-lg sm:rounded-xl',
-            'transition-colors duration-fast',
-          )}
-        >
-          오늘
-        </motion.button>
-
-        <motion.button
-          onClick={hasData ? handleClearData : handleLoadDummy}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          transition={buttonTransition}
-          className={cn(
-            'w-9 h-9 sm:w-auto sm:h-11',
-            'px-0 sm:px-4 py-0 sm:py-2',
-            'flex items-center justify-center',
-            'text-sm font-medium',
-            'rounded-lg sm:rounded-xl',
-            'transition-colors duration-fast',
-            hasData
-              ? 'bg-negative hover:bg-negative/90 text-text-inverse'
-              : 'bg-accent hover:bg-accent-hover text-text-inverse',
-          )}
-        >
-          <span className="sm:hidden">{hasData ? '×' : '+'}</span>
-          <span className="hidden sm:inline">{hasData ? '초기화' : '더미'}</span>
-        </motion.button>
+export const CalendarHeader=()=>{
+  const {scale,setScaleTo,goToToday}=useCalendar()
+  const archive=useAtomValue(archiveAtom),persist=useSetAtom(persistAtom),modal=useSetAtom(modalAtom)
+  const {setTheme}=useTheme()
+  const [error,fail]=useState(false)
+  const sample=!archive.started
+  const home=()=>{goToToday();setScaleTo('decade')}
+  const theme=()=>setTheme(document.documentElement.classList.contains('dark')?'light':'dark')
+  const remove=()=>modal('all')
+  const start=()=>{
+    if(!sample)return modal({date:new Date()})
+    try{persist({...archive,started:true});home();fail(false)}
+    catch{fail(true)}
+  }
+  const action=sample?'내 달력 시작하기':'오늘 적기'
+  return <>
+    <header className="top"><button className="brand" aria-label="라이프 캘린더 처음으로" onClick={home}>
+      <Mark/><span>라이프 캘린더</span></button>
+      <nav className="tabs" aria-label="보는 폭">{SCALE_ORDER.map((value,i)=>{
+        const select=()=>setScaleTo(value)
+        return <button key={value} onClick={select} aria-current={value===scale?'page':undefined}>
+          <Zoom index={i}/>{['10년','1년','한 달','한 주'][i]}</button>
+      })}</nav><div className="sp desk"/>
+      <div className="acts">
+        {sample&&<span className="note desk">예시 기록을 보고 있어요</span>}
+        <button className={sample?'ib':'ib desk'} onClick={theme} aria-label="밝기 전환"><Icon name="theme"/></button>
+        {!sample&&<><button className="ib" popoverTarget="settings" aria-label="달력 관리"><Icon name="more"/></button>
+          <div popover="auto" id="settings">
+            <button className="mob" onClick={theme} popoverTarget="settings">밝기 전환</button>
+            <button onClick={remove} popoverTarget="settings">기록 모두 지우기</button>
+          </div></>}
+        <button className="btn desk" onClick={start}>{action}</button>
       </div>
     </header>
-  );
+    {error&&<p role="alert">저장하지 못했어요. 이 브라우저의 저장 공간을 확인해 주세요.</p>}
+    <div className="bar mob"><button className="btn" onClick={start}>{action}</button></div>
+  </>
+}
+
+export const Navigation=()=>{
+  const {focusDate,scale,navigatePrev,navigateNext,goToToday}=useCalendar()
+  const {start,end}=getWeekRange(focusDate)
+  const week=formatDate(start,'M월 D일')+'~'+formatDate(end,start.getMonth()===end.getMonth()?'D일':'M월 D일')
+  const title=scale==='week'?week:formatDate(focusDate,scale==='year'?'YYYY년':'YYYY년 M월')
+  return <div className="head"><h1>{title}</h1>
+    <button className="ib" onClick={navigatePrev} aria-label="이전"><Icon name="prev"/></button>
+    <button className="ib" onClick={navigateNext} aria-label="다음"><Icon name="next"/></button>
+    <button className="now" onClick={goToToday}>오늘</button><div className="say desk"><Legend/></div>
+  </div>
 }

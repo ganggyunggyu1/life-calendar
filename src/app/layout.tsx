@@ -1,50 +1,16 @@
-import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import { Providers } from "./providers";
-import { APP_DISPLAY_NAME } from "@/shared/constants/app-meta";
+import type {Metadata} from 'next'
+import localFont from 'next/font/local'
+import './globals.css'
+import {Providers} from './providers'
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: "#000000",
-};
-
-export const metadata: Metadata = {
-  title: APP_DISPLAY_NAME,
-  description: "평생 타임라인을 한 화면에서 줌인/줌아웃하며 보는 개인 기록 캘린더",
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: APP_DISPLAY_NAME,
-  },
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="ko">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <Providers>{children}</Providers>
-      </body>
-    </html>
-  );
+const wanted=localFont({src:'./WantedSans-ko.woff2',weight:'400 1000',display:'swap'})
+export const metadata:Metadata={
+  metadataBase:new URL('https://life-calendar-theta.vercel.app'),
+  title:'라이프 캘린더, 10년을 한눈에 보는 달력',
+  description:'하루의 기분과 이야기를 막대 하나에 담아요.',
+  manifest:'/manifest.json',
+  appleWebApp:{capable:true,title:'라이프 캘린더'},
 }
+const Layout=({children}:{children:React.ReactNode})=>
+  <html lang="ko" className={wanted.className}><body><Providers>{children}</Providers></body></html>
+export default Layout

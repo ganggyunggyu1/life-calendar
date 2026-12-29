@@ -1,6 +1,6 @@
-import type { CalendarScale, DateRange } from '@/shared/types/calendar';
+import type { DateRange } from '../types/calendar';
 
-export function formatDate(date: Date, format: string): string {
+export const formatDate = (date: Date, format: string): string => {
   const year = date.getFullYear();
   const month = date.getMonth() + 1;
   const day = date.getDate();
@@ -13,11 +13,11 @@ export function formatDate(date: Date, format: string): string {
     .replace('D', String(day));
 }
 
-export function toDateString(date: Date): string {
+export const toDateString = (date: Date): string => {
   return formatDate(date, 'YYYY-MM-DD');
 }
 
-export function getDecadeRange(date: Date): DateRange {
+export const getDecadeRange = (date: Date): DateRange => {
   const year = date.getFullYear();
   const decadeStart = Math.floor(year / 10) * 10;
   return {
@@ -26,24 +26,7 @@ export function getDecadeRange(date: Date): DateRange {
   };
 }
 
-export function getYearRange(date: Date): DateRange {
-  const year = date.getFullYear();
-  return {
-    start: new Date(year, 0, 1),
-    end: new Date(year, 11, 31),
-  };
-}
-
-export function getMonthRange(date: Date): DateRange {
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  return {
-    start: new Date(year, month, 1),
-    end: new Date(year, month + 1, 0),
-  };
-}
-
-export function getWeekRange(date: Date): DateRange {
+export const getWeekRange = (date: Date): DateRange => {
   const d = new Date(date);
   const day = d.getDay();
   const diff = d.getDate() - day;
@@ -52,11 +35,11 @@ export function getWeekRange(date: Date): DateRange {
   return { start, end };
 }
 
-export function getDaysInMonth(year: number, month: number): number {
+export const getDaysInMonth = (year: number, month: number): number => {
   return new Date(year, month + 1, 0).getDate();
 }
 
-export function getMonthCalendarDays(year: number, month: number): Date[] {
+export const getMonthCalendarDays = (year: number, month: number): Date[] => {
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0);
   const startPadding = firstDay.getDay();
@@ -64,17 +47,14 @@ export function getMonthCalendarDays(year: number, month: number): Date[] {
 
   const days: Date[] = [];
 
-  // 이전 달 날짜
   for (let i = startPadding - 1; i >= 0; i--) {
     days.push(new Date(year, month, -i));
   }
 
-  // 현재 달 날짜
   for (let i = 1; i <= lastDay.getDate(); i++) {
     days.push(new Date(year, month, i));
   }
 
-  // 다음 달 날짜
   for (let i = 1; i <= endPadding; i++) {
     days.push(new Date(year, month + 1, i));
   }
@@ -82,7 +62,7 @@ export function getMonthCalendarDays(year: number, month: number): Date[] {
   return days;
 }
 
-export function isSameDay(a: Date, b: Date): boolean {
+export const isSameDay = (a: Date, b: Date): boolean => {
   return (
     a.getFullYear() === b.getFullYear() &&
     a.getMonth() === b.getMonth() &&
@@ -90,37 +70,14 @@ export function isSameDay(a: Date, b: Date): boolean {
   );
 }
 
-export function isSameMonth(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth()
-  );
-}
-
-export function isToday(date: Date): boolean {
-  return isSameDay(date, new Date());
-}
-
-export function getVisibleRange(date: Date, scale: CalendarScale): DateRange {
-  switch (scale) {
-    case 'decade':
-      return getDecadeRange(date);
-    case 'year':
-      return getYearRange(date);
-    case 'month':
-      return getMonthRange(date);
-    case 'week':
-      return getWeekRange(date);
-  }
-}
-
-export function addMonths(date: Date, months: number): Date {
+export const addMonths = (date: Date, months: number): Date => {
   const d = new Date(date);
-  d.setMonth(d.getMonth() + months);
+  d.setMonth(d.getMonth() + months, 1);
+  d.setDate(Math.min(date.getDate(), getDaysInMonth(d.getFullYear(), d.getMonth())));
   return d;
 }
 
-export function addDays(date: Date, days: number): Date {
+export const addDays = (date: Date, days: number): Date => {
   const d = new Date(date);
   d.setDate(d.getDate() + days);
   return d;

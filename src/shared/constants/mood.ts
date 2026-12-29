@@ -1,23 +1,5 @@
-export type MoodScore = 1 | 2 | 3 | 4 | 5;
-
-export interface MoodOption {
-  score: MoodScore;
-  emoji: string;
-  label: string;
-}
-
-export const MOOD_OPTIONS: MoodOption[] = [
-  { score: 1, emoji: '😢', label: '매우 나쁨' },
-  { score: 2, emoji: '😔', label: '나쁨' },
-  { score: 3, emoji: '😐', label: '보통' },
-  { score: 4, emoji: '🙂', label: '좋음' },
-  { score: 5, emoji: '😄', label: '매우 좋음' },
-];
-
-export const MOOD_EMOJI: Record<MoodScore, string> = {
-  1: '😢',
-  2: '😔',
-  3: '😐',
-  4: '🙂',
-  5: '😄',
-};
+export const SCORES = [1,2,3,4,5] as const
+export type MoodScore = typeof SCORES[number]
+export const MOOD = ['', '힘든 날', '별로인 날', '그냥 그런 날', '좋은 날', '빨간 날']
+export const SHORT = ['', '힘든 날', '별로', '그냥', '좋은 날', '빨간 날']
+export const WEEK = ['일','월','화','수','목','금','토']
